@@ -1,0 +1,65 @@
+name: Publish the firmware
+
+# Builds the firmware for the browser (refloat.mjs + refloat.wasm, Emscripten) on every push to
+# main and publishes it on this repo's GitHub Pages, in a folder of its own for each commit:
+#
+#   <pages>/b/<commit>/refloat.mjs, refloat.wasm, source.tar.gz (this commit's complete source,
+#   Refloat included: the GPL's corresponding source, beside the binary)
+#
+# Every version stays: a page that uses the firmware loads the one it's built against (by its
+# commit), so a new commit here never changes a game that's already out. versions.txt lists them.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: mymindstorm/setup-emsdk@v16
+        with:
+          version: 7.0.1  # (the version the firmware is tested with)
+
+      - name: Build
+        run: make web
+
+      - name: This commit's source
+        run: |
+          mkdir -p out
+          tar czf out/source.tar.gz --exclude=./.git --exclude=./refloat/.git --exclude=./build \
+            --exclude=./web --exclude=./out --transform "s|^\./|refloat-sim-${GITHUB_SHA::12}/|" .
+
+      # gh-pages keeps every version: this one is added beside the others
+      - name: Publish
+        run: |
+          B="b/${GITHUB_SHA}"
+          git fetch -q origin gh-pages && git worktree add -q site origin/gh-pages || {
+            git worktree add -q --detach site && (cd site && git checkout -q --orphan gh-pages && git rm -rqf .); }
+          mkdir -p "site/$B"
+          cp web/refloat.mjs web/refloat.wasm out/source.tar.gz "site/$B/"
+          cd site
+          touch .nojekyll
+          echo "${GITHUB_SHA} $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> versions.txt
+          cat > index.html <<EOF
+          <!doctype html><meta charset="utf-8"><title>refloat-sim</title>
+          <p>refloat-sim: Refloat on a virtual VESC, built for the browser. Each version is in
+          <code>b/&lt;commit&gt;/</code> (<code>refloat.mjs</code>, <code>refloat.wasm</code>,
+          <code>source.tar.gz</code>): <a href="versions.txt">versions.txt</a>.
+          Source and license (GPL-3.0): <a href="https://github.com/${GITHUB_REPOSITORY}">${GITHUB_REPOSITORY}</a>.</p>
+          EOF
+          git add -A
+          git -c user.name="refloat-sim publish" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "The firmware at ${GITHUB_SHA::12}"
+          git push -q origin HEAD:gh-pages
