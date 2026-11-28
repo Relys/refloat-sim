@@ -1,0 +1,3 @@
+[submodule "refloat"]
+	path = refloat
+	url = https://github.com/lukash/refloat.git
