@@ -367,11 +367,17 @@ static void if_plot_init(const char *x, const char *y) { (void) x; (void) y; }
 static void if_plot_add_graph(const char *n) { (void) n; }
 static void if_plot_set_graph(int g) { (void) g; }
 static void if_plot_send_points(float x, float y) { (void) x; (void) y; }
+// The remote's receiver (fw.h remote_on / remote_js_y): the game hands over the throttle with
+// every call, so a remote it has is heard just now; one it hasn't, never. Both ways a receiver
+// can be wired give the same throttle: UART (the app's remote_state) and PPM.
 static remote_state if_get_remote_state(void) {
-    return (remote_state){.age_s = 1e6f};
+    if (!g_sim.remote_on) {
+        return (remote_state){.age_s = 1e6f};
+    }
+    return (remote_state){.js_y = g_sim.remote_js_y, .age_s = 0.0f};
 }
-static float if_get_ppm(void) { return 0.0f; }
-static float if_get_ppm_age(void) { return 1e6f; }
+static float if_get_ppm(void) { return g_sim.remote_on ? g_sim.remote_js_y : 0.0f; }
+static float if_get_ppm_age(void) { return g_sim.remote_on ? 0.0f : 1e6f; }
 
 // ---------------------------------------------------------------- LispBM
 

@@ -171,6 +171,11 @@ typedef struct {
     // ---- footpads ----
     float adc1, adc2;  // volts
 
+    // ---- a remote's receiver (an e-skate remote on the VESC's UART, or its PPM input): what
+    // Refloat's Remote Tilt and Remote Throttle read (inputtilt_remote_type picks which) ----
+    bool remote_on;     // a remote is being heard (false, the default: none)
+    float remote_js_y;  // its throttle, -1..1 (UART: remote_state.js_y; PPM: the decoded pulse)
+
     // ---- motor telemetry ----
     float erpm, speed_mps, distance_m, distance_abs_m;
     float duty_now;

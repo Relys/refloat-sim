@@ -11,7 +11,7 @@ An independent project: not part of, or endorsed by, the Refloat or VESC project
 
 | Path | What it is |
 |---|---|
-| `fw.h` | The interface: the register block that crosses between the board and the VESC (IMU, footpads, motor telemetry and config, Refloat's motor commands) and the calls (boot, advance the clock, an IMU sample, a motor step, Refloat's config and live data) |
+| `fw.h` | The interface: the register block that crosses between the board and the VESC (IMU, footpads, a remote's receiver, motor telemetry and config, Refloat's motor commands) and the calls (boot, advance the clock, an IMU sample, a motor step, Refloat's config and live data) |
 | `src/fake_vesc_if.c` | The ~75 `VESC_IF` functions Refloat uses |
 | `src/sched.c` | A deterministic scheduler for Refloat's threads on a simulated clock (`ucontext` natively, Emscripten fibers in the browser) |
 | `src/fw_imu.c` | The firmware's IMU path: bldc's `imu_read_callback`, its gravity seeding and **bldc's own AHRS** (`ahrs.c`) |

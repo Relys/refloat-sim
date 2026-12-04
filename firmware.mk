@@ -51,6 +51,10 @@ PORT_OBJS    := $(patsubst $(FW)/port/%.c,$(OBJ)/fw/port/%.o,$(PORT_SOURCES))
 FW_SRC_OBJS  := $(patsubst $(FW)/src/%.c,$(OBJ)/fw/src/%.o,$(FW_SRC_SOURCES))
 BLDC_OBJS    := $(patsubst $(BLDC)/%.c,$(OBJ)/bldc/%.o,$(BLDC_SOURCES))
 FW_OBJS      := $(REFLOAT_OBJS) $(GEN_OBJS) $(PORT_OBJS) $(FW_SRC_OBJS) $(BLDC_OBJS)
+# (fw.h is found through -idirafter, which -MMD takes for a system header and leaves out of the .d
+# files: without this, a change to the register block rebuilt only what was edited with it, and
+# the two sides disagreed on its layout)
+$(FW_OBJS): $(FW)/fw.h
 
 # data_recorder.c: replace the 32-bit-only "VESC_IF + 2036" buffer lookup.
 # Fails the build if upstream changes the expression, so the patch can't silently rot.
